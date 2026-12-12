@@ -9,11 +9,13 @@ npm install
 npm run dev          # webpack --watch, development build into dist/
 npm run build        # production build: dist/ (extension) and dist-web/ (web demo)
 npm run build:web    # just the web demo into dist-web/
+npm run build:ext    # just the extension into dist/
 npm run package      # build, then zip dist/ (no source maps) into nacho-request-monitor.zip
 npm test             # jest
 npm run test:coverage
 npm run type-check   # tsc --noEmit
 npm run lint
+npm run test:e2e      # build:ext, then smoke-test the built extension in real Chrome
 ```
 Load `dist/` through `chrome://extensions` → Developer mode → **Load unpacked**. Debug the service worker from the **service worker** link on the extension card and the popup by right-clicking it → Inspect.
 
@@ -26,6 +28,7 @@ src/
   content-scripts/   dynamics-helper.js, zendesk-scraper.js, kb-auto-signin.js (copied verbatim)
   shared/            types, StorageService, formatters, domain helpers
   web/               chrome.* shim + demo data for the standalone web build
+e2e/                 real-Chrome smoke tests (puppeteer-core) and their helpers
   manifest.json
 ```
 
@@ -41,6 +44,24 @@ src/
 ## Testing
 Write the failing test first, then implement. Component tests use React Testing Library and assert behavior (what the user sees and does), not implementation. Run `npm test` for the live pass count.
 
+### Real-extension smoke tests (`npm run test:e2e`)
+Unit tests run in jsdom, which has no layout engine, no Forge components and no `chrome.*`, so layout and CSP problems are invisible to them. `npm run test:e2e` builds the extension (`build:ext`), launches Google Chrome with `dist/` loaded as an unpacked extension (`puppeteer-core`'s `enableExtensions`), seeds demo data into the extension's storage, and checks:
+- the service worker created the daily `purgeOldLogs` alarm and the default settings
+- the 800px popup: the empty state shows (not "Loading..."), every tab plus Settings and Roadmap renders, nothing scrolls horizontally, and every `forge-*` element is defined
+- the 1400px full-tab layout: labelled sidebar and no horizontal overflow on every tab
+- no console errors or warnings, uncaught exceptions, CSP violations or failed requests (the `status.socrata.com` indicator is ignored)
+
+Details worth knowing:
+- **Chrome is required.** It is found at the standard macOS/Linux locations, or set `CHROME_PATH`. In CI (`CI` set) it launches with `--no-sandbox` because Ubuntu runners block the sandbox's user namespaces.
+- **`puppeteer-core` is pinned to 24.x.** Versions 25 and later are ESM-only and Jest's CommonJS setup can't load them. (Chrome 137+ also ignores the `--load-extension` flag, which is why the tests use `enableExtensions`.)
+- **Known console noise is allow-listed** in `e2e/browser.ts`, each entry pointing at its issue. Remove an entry when its issue is fixed. Currently: Recharts' zero-size chart warning on Dashboard mount (issue #45).
+- `npm test` does not run these; they use `jest.e2e.config.js`.
+- The chrome-devtools MCP cannot load this extension, so this is the way to verify the real popup.
+- To prove a new e2e check works, temporarily revert the fix it guards and confirm it fails.
+
+### CI
+Every pull request runs two jobs: **`verify`** (type-check, unit tests, build) and **`e2e`** (the smoke tests above). `verify` is the required status check on `main`; `e2e` currently is not required.
+
 ## Common tasks
 - **Change request parsing:** edit `parseSocrataRequest()` and the `onCompleted` handler in `background.ts`. Update `RequestMonitor.ts` to match.
 - **Add a Cases source:** add a type in `src/shared/types/`, populate a `*List` storage key, then extend `CombinedItem` and the rendering branches in `Cases.tsx`.
@@ -48,6 +69,12 @@ Write the failing test first, then implement. Component tests use React Testing 
 
 ## Not built yet
 Options page and denylist/retention UI, export to JSON/CSV, the unseen-error badge on the icon, Sumo Logic integration, and the Calendar and Automate tabs.
+
+## Pull request workflow
+Work is issue-driven: log an issue, branch as `<type>/<issue#>-<desc>`, work test-first, and open one PR per issue with `Closes #N`. Full details are in [CONTRIBUTING.md](https://github.com/tyler-tyler-support/nacho-request-monitor/blob/main/CONTRIBUTING.md).
+- `main` is protected: a PR with 1 approval, the `verify` check passing and the branch up to date, linear history, no force pushes or deletion. Repository admins are exempt.
+- **If `main` moves while your PR is open**, rebase the branch onto it, re-run the tests, push **that branch only** with `git push --force-with-lease origin <branch>`, and wait for CI again. Never force-push `main`.
+- Commit and push with the GitHub noreply address, not a work email.
 
 ## Releasing
 1. Set the version in `src/manifest.json` (and `package.json`).

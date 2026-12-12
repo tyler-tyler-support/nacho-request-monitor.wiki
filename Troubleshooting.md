@@ -40,6 +40,13 @@ Turn it off: `chrome.storage.sync.set({ kbAutoLoginEnabled: false })` in the ser
 ## The popup is blank or broken after an update
 Reload the extension from `chrome://extensions` (circular arrow), then reopen the popup. Check the service worker console and the popup's own DevTools (right-click → Inspect) for errors.
 
+## `npm run test:e2e` fails
+- **"Chrome not found":** install Google Chrome or set `CHROME_PATH` to the binary.
+- **"dist/manifest.json missing":** run the script through npm (`npm run test:e2e` builds first) or `npm run build:ext`.
+- **Fails only in CI, passes locally:** CI is slower; look for a timing race (for example reading the alarm before `onInstalled` has created it) before suspecting the app.
+- **An overflow assertion fails:** the message names the element and its `scrollWidth>clientWidth`; probe that element at 800px.
+See [Development](Development#real-extension-smoke-tests-npm-run-teste2e).
+
 ## Importing JSON shows an error
 The file must be a single JSON object with `logs:<hostname>` keys ([format](Sidebar-and-Footer#import-json)).
 
