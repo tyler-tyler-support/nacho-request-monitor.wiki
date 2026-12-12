@@ -6,6 +6,7 @@ Everything the extension stores lives in `chrome.storage`. Inspect it from DevTo
 | Key | Contents | Written by |
 |---|---|---|
 | `logs:{hostname}` | Array of captured requests for that hostname, newest first | Service worker |
+| `lastSeen:{hostname}` | Epoch ms when the popup last showed that hostname's logs; the toolbar badge counts errors newer than this | Popup |
 | `dynamicsCaseList` | Cases scraped from Dynamics CRM | Dynamics content script |
 | `zendeskTicketList` | Tickets scraped from Zendesk | Zendesk scraper |
 | `socrataCaseList` | Cases fetched from the Socrata SODA feed | Service worker (case refresh) |
@@ -21,8 +22,8 @@ Everything the extension stores lives in `chrome.storage`. Inspect it from DevTo
 ## `chrome.storage.sync` (follows your Chrome profile)
 | Key | Default | Meaning |
 |---|---|---|
-| `retentionDays` | `7` | Days to keep logs ([how to change](Configuration-and-Setup#7-log-retention)) |
-| `denylist` | `[]` | Hostnames never captured ([how to change](Configuration-and-Setup#8-domain-denylist)) |
+| `retentionDays` | `7` | Days to keep logs ([Settings → Capture](Configuration-and-Setup#7-log-retention)) |
+| `denylist` | `[]` | Hostnames never captured ([Settings → Capture](Configuration-and-Setup#8-ignored-hostnames-denylist)) |
 | `socrataCaseSettings` | `{ enabled: false, refreshInterval: 15, apiEndpoint, lastFetch }` | Socrata case integration. Also `lastError` and `lastErrorTime` after a failed refresh |
 | `staleCasesHours` | `48` | Cases tab stale threshold |
 | `hideAutomatedTimelineEntries` | `true` (hidden) | Hide "CRM Admin" timeline entries |
@@ -49,7 +50,7 @@ Everything the extension stores lives in `chrome.storage`. Inspect it from DevTo
 }
 ```
 
-> **Sensitive data:** log entries include session and CSRF cookie values so the footer can copy them. They stay in your browser's local storage. Don't share an export of your logs without removing them.
+> **Sensitive data:** log entries include session and CSRF cookie values so the footer can copy them. They stay in your browser's local storage. Exports leave the cookie values out unless you switch on **Include session and CSRF cookie values**; don't share an export that includes them.
 
 ## Resetting
 - Remove one hostname's logs: `chrome.storage.local.remove('logs:demo.data.socrata.com')`

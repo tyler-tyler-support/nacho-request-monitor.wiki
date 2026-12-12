@@ -16,7 +16,7 @@ An extension popup depends on `chrome.*` APIs, which don't exist on a web page. 
 It is seeded from `src/web/seedData.ts` on first load: eight demo requests on `demo.data.socrata.com`, the same endpoints on a second domain (so the duration graph has a baseline), five demo Socrata cases and three Zendesk tickets. **All fake.**
 
 ## Limits
-- It can't show popup-size (800px), CSP or service-worker behavior. Layout bugs that only appear in the real 800px extension popup are caught by `npm run test:e2e` instead ([Development](Development#real-extension-smoke-tests-npm-run-teste2e)).
+- It can't show popup-size (800px), CSP or service-worker behavior. Layout, CSP, capture and accessibility checks of the real extension are done by `npm run test:e2e` instead ([Development](Development#real-extension-smoke-tests-npm-run-teste2e)).
 - No live capture: there is no service worker and no content scripts.
 - Cookie footer shows "—" and Clear Cookies does nothing.
 - **Refresh Now** does nothing; Dynamics data is empty.

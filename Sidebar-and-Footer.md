@@ -23,9 +23,12 @@ Click either button to **copy** the value. It shows "—" (and is disabled) unti
 The footer only reads cookies from captured requests, so browse the portal with the extension installed before expecting values.
 
 ## Import JSON
-Loads logs exported from the earlier extension (or from a backup).
+Loads logs exported from this extension ([Requests Tab → Exporting](Requests-Tab#exporting)), from the original extension, or from a backup. Two formats are accepted:
+- **This extension's export**: a JSON object whose keys are `logs:<hostname>` (below).
+- **The original extension's export**: a plain JSON array of request rows. They are grouped by hostname, third-party rows and rows without a request ID are skipped, and missing fields (API version, resource type, operation, format, error category) are derived from the URL, method and status.
+
 1. Click **Import JSON** and choose a `.json` file.
-2. The file must be a single JSON object whose keys are `logs:<hostname>` and whose values are arrays of log entries, for example:
+2. For the first format, keys are `logs:<hostname>` and values are arrays of log entries, for example:
 ```json
 {
   "logs:demo.data.socrata.com": [
@@ -37,4 +40,4 @@ Loads logs exported from the earlier extension (or from a backup).
   ]
 }
 ```
-Only keys starting with `logs:` are imported, and each one **replaces** the stored logs for that hostname. A message reports how many log collections were imported. See the full entry shape under `logs:{hostname}` in [Storage Reference](Storage-Reference).
+Only keys starting with `logs:` that hold arrays are imported, and each one **replaces** the stored logs for that hostname. A message reports how many log collections were imported. A file with no usable request logs is refused with an error. See the full entry shape under `logs:{hostname}` in [Storage Reference](Storage-Reference).

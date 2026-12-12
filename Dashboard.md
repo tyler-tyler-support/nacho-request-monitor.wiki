@@ -1,6 +1,11 @@
 # Dashboard
 
-Case statistics and charts. It reads the Socrata case feed (`socrataCaseList`), so **it needs the Socrata Cases Dashboard integration turned on**: see [Configuration and Setup](Configuration-and-Setup#2-socrata-cases-dashboard). With the feed off, the Dashboard is empty.
+Case statistics and charts. It combines three sources: the Socrata case feed (`socrataCaseList`), cases scraped from Dynamics CRM (`dynamicsCaseList`) and Zendesk tickets (`zendeskTicketList`). The feed needs the Socrata Cases Dashboard integration turned on ([setup](Configuration-and-Setup#2-socrata-cases-dashboard)); the other two fill as you browse CRM and Zendesk ([setup](Configuration-and-Setup#3-dynamics-crm-cases)). With none of them available the Dashboard is empty.
+
+A CRM case that appears both in the feed and in the scrape is counted once, using the scraped data. CRM cases count as closed only when their status is Closed; Zendesk tickets count as closed when Closed or Solved.
+
+## Source chips
+Next to **Show:**, the **CRM** and **Zendesk** chips (each with its open count) switch a source on or off. Every metric and chart below follows the chips and the date range.
 
 ## Date range
 The **Date Range** card controls every metric and chart below it. Pick a number and a unit (Days, Weeks or Months). The default is 3 months. The subtitle confirms the window, such as "Showing data for the last 3 months".

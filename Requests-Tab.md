@@ -35,8 +35,20 @@ The Filters panel narrows what the table shows:
 The **Group by** menu groups the table by **API Version**, **Resource Type**, **Operation** or **Error Category** (or **No Grouping**). These labels are assigned automatically, see [Background Service Worker](Background-Service-Worker#classification).
 
 ## Toolbar buttons
-- **Restore Logs (24h)** (circular arrow): reloads the popup so it re-reads stored logs. Nothing is deleted.
-- **Clear Display** (trash): clears the *view* by switching off all status filters. **It does not delete stored logs.** Use **Clear All** in the filters to bring everything back. To actually remove logs, let [retention](Configuration-and-Setup#7-log-retention) purge them.
+- **Export logs** (download icon): opens the export dialog, see [Exporting](#exporting).
+- **Restore Logs (24h)** (circular arrow): shows the last 24 hours of stored requests again after a Clear Display.
+- **Clear Display** (red trash): hides everything captured so far. Requests that arrive afterwards still show. **It does not delete stored logs or change your filters**; use Restore Logs (24h) to bring the last day back. To actually remove logs, let [retention](Configuration-and-Setup#log-retention) purge them.
+
+## Exporting
+**Export logs** opens a dialog with three choices:
+- **Format**: JSON (can be imported again) or CSV (for spreadsheets).
+- **Scope**: the current hostname, or all hostnames.
+- **Include session and CSRF cookie values**: off by default. These are sensitive, because anyone with the file could act as your signed-in session.
+
+The file is named like `nacho-logs-demo.data.socrata.com-20261211-200509.json` (UTC time). JSON uses the `logs:<hostname>` shape that [Import JSON](Sidebar-and-Footer#import-json) reads. CSV has the columns time, method, status, url, requestId, domain, durationMs, apiVersion, resourceType, operation, format and errorCategory (plus sessionCookie and csrfToken when cookies are included). Cells that start with `=`, `+`, `-` or `@` are prefixed with `'` so a spreadsheet doesn't run them as formulas.
+
+## Toolbar badge
+The extension icon shows a red number: the errors (status 400 and above) on the active tab's hostname that arrived since you last had the popup open on that hostname. It is empty when there is nothing unseen, for ignored hostnames, and on pages with no hostname. Counts above 999 show as `999+`. Opening the popup on a hostname marks its errors as seen.
 
 ## Graph tab: duration comparison
 Titled *Average Request Duration by Endpoint*, it compares the current hostname's average duration for each endpoint with the average across **all** hostnames you have logs for.

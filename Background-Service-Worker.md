@@ -6,7 +6,7 @@ The service worker (`src/background/background.ts`) does all request capture. It
 A request is stored only if **all** of these are true:
 1. It comes from a real tab (background and system requests are ignored).
 2. Its hostname **exactly matches** the hostname of that tab's page. Third-party requests are skipped.
-3. The hostname is **not** on the [denylist](Configuration-and-Setup#8-domain-denylist).
+3. The hostname is **not** on the [denylist](Configuration-and-Setup#8-ignored-hostnames-denylist).
 4. The response has a non-empty **`X-Socrata-RequestId`** header.
 
 Then one log entry is written under `logs:{hostname}` (newest first).
@@ -38,11 +38,14 @@ Each entry is labelled from its URL, method and status. These labels power group
 
 Alarms are recreated on install and on browser startup.
 
+## Toolbar badge
+The worker sets each tab's badge text to the number of unseen errors for that tab's hostname (see [Requests Tab → Toolbar badge](Requests-Tab#toolbar-badge)). It refreshes when a tab updates and whenever stored `logs:` or `lastSeen:` keys or the denylist change.
+
 ## Messages
-The popup sends `{ type: 'refreshSocrataCases' }` when you click **Refresh Now**. The Dynamics content script also sends `mergeCaseData`, which the worker currently ignores. This is harmless because the script writes `dynamicsCaseList` straight to storage, which is what the Cases tab reads.
+The popup sends `{ type: 'refreshSocrataCases' }` when you click **Refresh Now**; that is the only message the worker handles. The content scripts send none: they write `dynamicsCaseList` and `zendeskTicketList` straight to storage, which is what the Cases tab reads.
 
 ## Defaults
 On first install the worker sets `retentionDays = 7` and an empty `denylist` in `chrome.storage.sync`.
 
 ## Developer note
-`RequestMonitor.ts` under `src/background/services/` duplicates most of the parsing and is separately testable, but `background.ts` is what actually runs. Change both together.
+Request classification lives in one function, `parseSocrataRequest()` in `src/shared/utils/socrataRequest.ts`, used by both `background.ts` and `RequestMonitor.ts` under `src/background/services/`, so the tested code is the shipped code.

@@ -1,6 +1,6 @@
 # Configuration and Setup
 
-Request capture works immediately after [[Installation]] with no configuration. Everything below is only needed for the integration or setting it names. A section tells you whether it has a UI or needs the browser console.
+Request capture works immediately after [[Installation]] with no configuration. Everything below is only needed for the integration or setting it names. A section tells you where to find the setting.
 
 | Setting | Where | Needs setup? |
 |---|---|---|
@@ -10,11 +10,11 @@ Request capture works immediately after [[Installation]] with no configuration. 
 | [Zendesk tickets](#4-zendesk-tickets) | Visit Zendesk views | Yes (login + visit) |
 | [Knowledge base auto sign-in](#5-knowledge-base-auto-sign-in) | Automatic | Optional (disable) |
 | [Stale case threshold](#6-stale-case-threshold) | Cases tab | No |
-| [Log retention](#7-log-retention) | Browser console | Yes (no UI yet) |
-| [Domain denylist](#8-domain-denylist) | Browser console | Yes (no UI yet) |
+| [Log retention](#7-log-retention) | Settings tab, Capture | No |
+| [Ignored hostnames](#8-ignored-hostnames-denylist) | Settings tab, Capture | No |
 | [Importing logs](#9-importing-logs) | Sidebar | No |
 
-## Running console commands (for settings with no UI yet)
+## Running console commands (for the few settings with no UI)
 1. Open `chrome://extensions`.
 2. On the Nacho Request Monitor card click the **service worker** link. DevTools opens on the background page.
 3. In the **Console** tab, paste the command and press Enter.
@@ -74,18 +74,19 @@ On `support.socrata.com` help-center pages and the Zendesk sign-in page, the ext
 In the **Cases** tab, set **Stale after** (hours, default 48). Cases you have not opened in the CRM for longer than this show a stale indicator, and a collapsible "N stale items" panel lists them. Only cases scraped from the CRM web UI have visit tracking, so Socrata-feed-only cases are never marked stale. Stored in `chrome.storage.sync` (`staleCasesHours`).
 
 ## 7. Log retention
-Captured requests are kept for **7 days**, then removed by a daily purge. There is no UI yet. To change it, run in the service worker console:
-```js
-chrome.storage.sync.set({ retentionDays: 14 })
-```
-The purge runs once a day, so older entries may linger for up to a day.
+Captured requests are kept for **7 days**, then removed by a daily purge.
+1. Open **Settings** and find **Capture**.
+2. Set **Log retention (days)** to a whole number from 1 to 365. It saves when you leave the field or press Enter; anything else shows an inline error and is not saved.
 
-## 8. Domain denylist
-Hostnames on the denylist are never captured. No UI yet. Entries are matched exactly (case-insensitive) against the hostname, so list each one:
-```js
-chrome.storage.sync.set({ denylist: ['noisy.data.socrata.com', 'staging.example.gov'] })
-```
-Set it to `[]` to clear. Logs already captured for a hostname are kept until retention removes them.
+The purge runs once a day, so older entries may linger for up to a day. Stored in `chrome.storage.sync` (`retentionDays`).
+
+## 8. Ignored hostnames (denylist)
+Hostnames on this list are never captured.
+1. Open **Settings** → **Capture** → **Ignored hostnames**.
+2. Type a hostname or paste a URL (it is reduced to the hostname) and click **Add** or press Enter. Duplicates and invalid names are rejected with a message.
+3. Remove an entry with the **x** next to it.
+
+Entries are matched exactly (case-insensitive) against the hostname, so list each one. Logs already captured for a hostname are kept until retention removes them. Stored in `chrome.storage.sync` (`denylist`). The toolbar badge also ignores these hostnames.
 
 ## 9. Importing logs
-Use **Import JSON** in the sidebar to load logs exported earlier (for example from the original extension). See [[Sidebar and Footer]] for the file format.
+Use **Import JSON** in the sidebar to load logs exported earlier, from this extension or the original one. See [Sidebar and Footer](Sidebar-and-Footer#import-json) for the file formats. To get logs out, see [Exporting](Requests-Tab#exporting).

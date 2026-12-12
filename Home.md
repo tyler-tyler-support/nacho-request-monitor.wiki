@@ -12,7 +12,7 @@ A Chrome extension (Manifest V3) for debugging Socrata data portals. It captures
 ## Using the extension
 | Page | Covers |
 |---|---|
-| [[Requests Tab]] | Captured requests, filters, grouping, duration graph |
+| [[Requests Tab]] | Captured requests, filters, grouping, duration graph, export, toolbar badge |
 | [[Dashboard]] | Case statistics and charts |
 | [[Cases Tab]] | Unified Dynamics, Zendesk and Socrata case list |
 | [[API Tab]] | API Explorer and the Troubleshooting call catalog |
@@ -33,4 +33,4 @@ A Chrome extension (Manifest V3) for debugging Socrata data portals. It captures
 | [[Web Demo Build]] | The standalone web page build and GitHub Pages deploy |
 | [[Troubleshooting]] | Common problems and fixes |
 
-> **Status:** this is an in-progress TypeScript/React rewrite of an earlier vanilla-JS extension. The Calendar and Automate tabs are placeholders, and there is no options page yet (see [[Configuration and Setup]] for how to change retention and the denylist).
+> **Status:** this is an in-progress TypeScript/React rewrite of an earlier vanilla-JS extension. The Calendar and Automate tabs are placeholders, and Sumo Logic integration is not ported yet. There is no separate options page: retention and the ignored-hostname list are in Settings → Capture ([[Configuration and Setup]]).

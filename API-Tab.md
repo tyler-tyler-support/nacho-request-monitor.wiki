@@ -18,7 +18,7 @@ A library of common internal API calls for debugging and administration, grouped
 1. Pick the **Current domain** from the dropdown. It lists hostnames you have captured logs for.
 2. Find the card you want. The colored badge shows the method (GET blue, POST green, PUT amber, DELETE red).
 3. The URL is pre-filled using the domain. **Edit placeholders** such as `{4x4}` directly in the field.
-4. Click **Send**. The result appears under the card with status, the `X-Socrata-RequestId`, and the response body.
+4. Click **Send** (non-GET calls ask you to confirm first, see below). The result appears under the card with status, the `X-Socrata-RequestId`, and the response body.
 
 The calls run with your logged-in session for that domain (all its cookies are attached). For non-GET calls the tool first fetches a CSRF token from `/api/users/current`, so you must be signed in to that portal in this browser.
 
@@ -31,4 +31,7 @@ The calls run with your logged-in session for that domain (all its cookies are a
 | **Admin** | All Domain Configurations, Site Analytics Datasets, Delete Asset, Migrate Assets to Another Domain, DataSync Job Logs, All Schedules on Domain, Check Schedule Details, Transfer Schedule Ownership, Increase Schedule Quota, Enable Dataset Archiving |
 | **Other** | Search API, Health Check |
 
-> **Be careful:** many calls change or remove data (for example **Delete Asset**, **Soft Delete Users**, **Remove User Role**, **Transfer Ownership**, **Publish Working Copy**). They run against the real portal with your credentials and there is no confirmation prompt. Check the domain and the URL before clicking Send.
+> **Be careful:** many calls change or remove data (for example **Delete Asset**, **Soft Delete Users**, **Remove User Role**, **Transfer Ownership**, **Publish Working Copy**). They run against the real portal with your credentials.
+
+### Confirmation for calls that change data
+**GET** calls send immediately. Any other method (POST, PUT, PATCH, DELETE) first opens a **Confirm <METHOD> request** dialog that shows the call name, method, domain and full URL, and warns that it cannot be undone from here. Click **Cancel** to back out or **Send <METHOD>** to go ahead (the button is red for DELETE). Check the domain in the dialog before confirming.
