@@ -37,7 +37,7 @@ The **Group by** menu groups the table by **API Version**, **Resource Type**, **
 ## Toolbar buttons
 - **Export logs** (download icon): opens the export dialog, see [Exporting](#exporting).
 - **Restore Logs (24h)** (circular arrow): shows the last 24 hours of stored requests again after a Clear Display.
-- **Clear Display** (red trash): hides everything captured so far. Requests that arrive afterwards still show. **It does not delete stored logs or change your filters**; use Restore Logs (24h) to bring the last day back. To actually remove logs, let [retention](Configuration-and-Setup#log-retention) purge them.
+- **Clear Display** (red trash): hides everything captured so far. Requests that arrive afterwards still show. **It does not delete stored logs or change your filters**; use Restore Logs (24h) to bring the last day back. To actually remove logs, let [retention](Configuration-and-Setup#7-log-retention) purge them.
 
 ## Exporting
 **Export logs** opens a dialog with three choices:
